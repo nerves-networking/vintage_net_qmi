@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2021 Frank Hunleth
 # SPDX-FileCopyrightText: 2021 Jon Carstens
 # SPDX-FileCopyrightText: 2021 Matt Ludwigs
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -50,5 +51,17 @@ defmodule VintageNetQMITest do
     created = VintageNetQMI.to_raw_config("wwan0", input, Utils.default_opts())
 
     assert created == expected
+  end
+
+  test "passes the QMI control device path to QMI" do
+    input = %{
+      type: VintageNetQMI,
+      vintage_net_qmi: %{service_providers: [%{apn: "super"}], device_path: "/dev/wwan0qmi0"}
+    }
+
+    created = VintageNetQMI.to_raw_config("wwan0", input, Utils.default_opts())
+
+    assert {QMI.Supervisor, qmi_options} = List.keyfind(created.child_specs, QMI.Supervisor, 0)
+    assert qmi_options[:device_path] == "/dev/wwan0qmi0"
   end
 end

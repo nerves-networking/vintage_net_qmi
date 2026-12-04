@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2022 Matt Ludwigs
 # SPDX-FileCopyrightText: 2023 Frank Hunleth
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -8,18 +9,22 @@ defmodule VintageNetQMI.Connection.Configuration do
 
   # Configuration logic for a network connection
 
-  @required_configuration_items [:radio_technologies_set]
+  @required_configuration_items [:modem_online, :radio_technologies_set, :raw_ip_data_port]
 
   @typedoc """
   A connection configuration
 
   * `:connection_stats` - if the device is configured for reporting connection
     stats
+  * `:modem_online` - if the modem's operating mode is online
   * `:radio_technologies_set` - if the device is configured to use specified radio
     technologies
+  * `:raw_ip_data_port` - if the modem's data port, when it needs configuring,
+    uses raw IP and is bound to the interface's channel
 
-  The `:radio_technologies_set` field needs to be marked as configured before the
-  configuration is considered configured. This is because switching the radio
+  The required fields need to be marked as configured before the configuration
+  is considered configured. A modem that is not online cannot connect, a data
+  port that is not set up carries no traffic, and switching the radio
   technology during an established connection can have unknown side effects to
   the stability of the mobile connection.
 
@@ -29,10 +34,16 @@ defmodule VintageNetQMI.Connection.Configuration do
   """
   @type t() :: %{
           optional(:reporting_connection_stats) => boolean(),
-          :radio_technologies_set => boolean()
+          :modem_online => boolean(),
+          :radio_technologies_set => boolean(),
+          :raw_ip_data_port => boolean()
         }
 
-  @type configuration_setting() :: :reporting_connection_stats | :radio_technologies_set
+  @type configuration_setting() ::
+          :modem_online
+          | :radio_technologies_set
+          | :raw_ip_data_port
+          | :reporting_connection_stats
 
   @typedoc """
   A function that is called when trying to configure a modem setting
@@ -49,9 +60,19 @@ defmodule VintageNetQMI.Connection.Configuration do
   @doc """
   Create a new connection configuration with all fields marked as not configured
   """
-  @spec new() :: %{reporting_connection_stats: false, radio_technologies_set: false}
+  @spec new() :: %{
+          modem_online: false,
+          radio_technologies_set: false,
+          raw_ip_data_port: false,
+          reporting_connection_stats: false
+        }
   def new() do
-    %{reporting_connection_stats: false, radio_technologies_set: false}
+    %{
+      modem_online: false,
+      radio_technologies_set: false,
+      raw_ip_data_port: false,
+      reporting_connection_stats: false
+    }
   end
 
   @doc """

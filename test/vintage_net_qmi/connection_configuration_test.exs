@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2022 Matt Ludwigs
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -26,6 +27,7 @@ defmodule VintageNetQMI.Connection.ConfigurationTest do
       {:error, _reason, :radio_technologies_set, updated_config} =
         Configuration.run_configurations(config, &bad_configure_callback/1)
 
+      assert updated_config.modem_online
       refute updated_config.radio_technologies_set
     end
 
@@ -56,8 +58,19 @@ defmodule VintageNetQMI.Connection.ConfigurationTest do
       refute Configuration.required_configured?(config)
     end
 
-    test "when they are", %{config: config} do
+    test "when only some are", %{config: config} do
       updated_config = Configuration.setting_configured(config, :radio_technologies_set)
+
+      refute Configuration.required_configured?(updated_config)
+    end
+
+    test "when they are", %{config: config} do
+      updated_config =
+        Enum.reduce(
+          [:modem_online, :radio_technologies_set, :raw_ip_data_port],
+          config,
+          &Configuration.setting_configured(&2, &1)
+        )
 
       assert Configuration.required_configured?(updated_config)
     end
@@ -85,6 +98,8 @@ defmodule VintageNetQMI.Connection.ConfigurationTest do
   defp bad_configure_callback(:radio_technologies_set) do
     {:error, :did_not_work}
   end
+
+  defp bad_configure_callback(_setting), do: :ok
 
   defp more_than_arity_callback(_setting, _something_else) do
     :ok

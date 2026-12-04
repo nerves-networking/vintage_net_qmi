@@ -119,6 +119,35 @@ the `:qmi` [documentation](https://qmi.hexdocs.pm/QMI.Codec.NetworkAccess.html#t
 If this configuration is provided, the modem will use the default configuration
 that provided by the manufacturer.
 
+## Integrated modems
+
+Qualcomm SoCs with an integrated modem (MSM8916 and similar) expose its QMI
+control port as `/dev/wwan0qmi0` rather than `/dev/cdc-wdm0`. Pass it with
+`:device_path`:
+
+```elixir
+VintageNet.configure("wwan0", %{
+      type: VintageNetQMI,
+      vintage_net_qmi: %{
+        device_path: "/dev/wwan0qmi0",
+        service_providers: [
+          %{apn: "apn_name"}
+        ]
+      }
+    })
+```
+
+When the interface belongs to the `bam-dmux` driver, `VintageNetQMI` switches
+the data path to raw IP and binds the session to the interface's channel.
+
+## LTE attach profile
+
+On LTE, the network attach opens the default bearer with the APN of the
+modem's attach profile. When the modem reports one and its APN is not the
+service provider's, `VintageNetQMI` replaces the APN (with no authentication),
+has the modem attach again, and starts the data session on that profile. A
+modem that reports no attach profile uses profile 1, as before.
+
 ## Configure roaming
 
 Support for allowing roaming is set on a per-service provider basis using

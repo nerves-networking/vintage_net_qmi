@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2021 Frank Hunleth
 # SPDX-FileCopyrightText: 2021 Matt Ludwigs
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -30,6 +31,9 @@ defmodule VintageNetQMI do
   The following keys are supported
 
   * `:service_providers` - This is a list of service provider information
+  * `:device_path` (optional) - the modem's QMI control device. Defaults to
+    `/dev/cdc-wdmN` for `wwanN`, as on USB modems. Integrated modems have a
+    different one, e.g. `"/dev/wwan0qmi0"`
 
   The `:service_providers` key should be set to information provided by each of
   your service providers.
@@ -132,7 +136,7 @@ defmodule VintageNetQMI do
          ifname: ifname,
          name: qmi_name(ifname),
          indication_callback: indication_callback(ifname)
-       ]},
+       ] ++ device_path_option(normalized_config.vintage_net_qmi)},
       {VintageNetQMI.Connectivity, ifname: ifname},
       {VintageNetQMI.Connection,
        [
@@ -163,6 +167,9 @@ defmodule VintageNetQMI do
 
     config
   end
+
+  defp device_path_option(%{device_path: device_path}), do: [device_path: device_path]
+  defp device_path_option(_qmi_config), do: []
 
   defp remove_connectivity_detector(raw_config) do
     new_child_specs =

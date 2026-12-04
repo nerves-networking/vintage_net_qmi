@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2021 Frank Hunleth
 # SPDX-FileCopyrightText: 2021 Matt Ludwigs
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -40,12 +41,14 @@ defmodule VintageNetQMI.Indications do
   @impl GenServer
   def handle_cast({:indication, %{name: :serving_system_indication} = indication}, state) do
     VintageNetQMI.Connectivity.serving_system_change(state.ifname, indication)
+    VintageNetQMI.Connection.serving_system_change(state.ifname, indication)
 
     {:noreply, state}
   end
 
   def handle_cast({:indication, %{name: :packet_status_indication} = indication}, state) do
     VintageNetQMI.Connectivity.connection_status_change(state.ifname, indication)
+    VintageNetQMI.Connection.packet_status_change(state.ifname, indication)
     {:noreply, state}
   end
 
